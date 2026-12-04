@@ -58,9 +58,9 @@
                     filters</button>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button onclick="batchMigrateSchoolYear()"
+                <button onclick="openSchoolYearMigrationModal()"
                     class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-2 rounded-lg transition text-xs font-semibold flex items-center gap-1 border border-emerald-200">
-                    📅 Zet 2025-2026 → 2026-2027
+                    📅 Schooljaar Migratie
                 </button>
                 <a href="admin-import.html"
                     class="bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-4 py-2 rounded-lg transition font-medium text-sm flex items-center gap-2">
@@ -275,6 +275,89 @@
         </div>
     </div>
 
+    <!-- Schooljaar Migratie Modal -->
+    <div id="migration-modal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-800">📅 Schooljaar Migratie</h2>
+                <button type="button" onclick="closeSchoolYearMigrationModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Van schooljaar</label>
+                        <select id="migrate-from-year" onchange="updateMigrationPreview()"
+                            class="w-full px-3 py-2 border rounded-lg bg-white text-sm"></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Naar nieuw schooljaar</label>
+                        <input type="text" id="migrate-to-year" placeholder="bijv. 2026-2027"
+                            class="w-full px-3 py-2 border rounded-lg text-sm">
+                    </div>
+                </div>
+
+                <div id="migrate-count-info" class="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-3 py-2.5 text-sm">
+                    Selecteer een schooljaar.
+                </div>
+
+                <label class="flex items-start gap-2.5 bg-emerald-50 border border-emerald-200 rounded-lg p-3 cursor-pointer">
+                    <input type="checkbox" id="migrate-archive-stages" checked
+                        class="mt-0.5 h-4 w-4 text-emerald-600 rounded border-gray-300">
+                    <span class="text-xs text-emerald-950 leading-relaxed">
+                        <strong>Huidige stagebedrijven archiveren naar Stagehistorie en leeg beginnen in het nieuwe schooljaar (aanbevolen)</strong><br>
+                        De gelopen stages blijven per schooljaar zichtbaar via <em>📜 Historie</em>. De leerling start zonder actieve stagebedrijven in het nieuwe jaar; alle aanwezigheid en dagverslagen blijven bewaard.
+                    </span>
+                </label>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeSchoolYearMigrationModal()"
+                        class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">Annuleren</button>
+                    <button type="button" id="migrate-submit-btn" onclick="executeSchoolYearMigration()"
+                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold">
+                        Migratie Uitvoeren
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stagehistorie Modal -->
+    <div id="stage-history-modal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-2xl w-full p-6 max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="flex justify-between items-center mb-3 pb-3 border-b">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">📜 Overzicht Gelopen Stages</h2>
+                    <p id="history-student-subtitle" class="text-sm text-gray-600 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeStageHistoryModal()" class="text-gray-500 hover:text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="history-modal-body" class="overflow-y-auto flex-1 space-y-4 pr-1">
+                <!-- Gevuld via JS -->
+            </div>
+
+            <div class="flex justify-end gap-2 pt-4 mt-4 border-t">
+                <button type="button" onclick="printStageHistoryModal()"
+                    class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold">
+                    🖨️ Printen / PDF
+                </button>
+                <button type="button" onclick="closeStageHistoryModal()"
+                    class="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">Sluiten</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./static/js/config.js"></script>
     <script src="./static/js/company-helper.js?v=2"></script>
@@ -436,6 +519,8 @@
                 const supervisor = supervisors.find(s => s.id === student.supervisor_id);
                 const days = (student.scheduled_days || []).join(', ');
                 const displayYear = normalizeSchoolYear(student.school_year) || student.school_year || '-';
+                const historyArr = Array.isArray(student.stage_history) ? student.stage_history : [];
+                const historyBadge = historyArr.length > 0 ? ` (${historyArr.length})` : '';
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-gray-50">
@@ -449,6 +534,7 @@
                         <td class="px-6 py-4 text-sm text-right">
                             <button onclick="window.StageAgreements && window.StageAgreements.openAgreementsOverviewModal('admin', '${student.id}')" class="text-indigo-600 hover:text-indigo-900 font-semibold mr-2">📄 Overeenkomst</button>
                             <button onclick='viewAttendance(${JSON.stringify(student)})' class="text-green-600 hover:text-green-900 mr-2">📊 Aanwezigheid</button>
+                            <button onclick="openStageHistoryModal('${student.id || ''}')" class="text-amber-700 hover:text-amber-900 mr-2">📜 Historie${historyBadge}</button>
                             <button onclick='editStudent(${JSON.stringify(student)})' class="text-blue-600 hover:text-blue-900 mr-2">Bewerk</button>
                             <button onclick="deleteStudent('${student.name}')" class="text-red-600 hover:text-red-900">Verwijder</button>
                         </td>
@@ -468,29 +554,293 @@
             openModal(student);
         }
 
-        async function bulkPromoteTo2026() {
-            const oldStudents = allStudents.filter(s => {
-                const yr = normalizeSchoolYear(s.school_year);
-                return yr === '2025-2026' || yr === '2526' || yr === '25/26';
-            });
+        function suggestNextSchoolYear(yearStr) {
+            const norm = normalizeSchoolYear(yearStr);
+            const m = String(norm || '').match(/^(\d{4})-(\d{4})$/);
+            if (m) {
+                return `${parseInt(m[1], 10) + 1}-${parseInt(m[2], 10) + 1}`;
+            }
+            return '2026-2027';
+        }
 
-            if (oldStudents.length === 0) {
-                alert('Geen stagiairs gevonden met schooljaar 2025-2026 om over te zetten.');
+        function openSchoolYearMigrationModal() {
+            const fromSelect = document.getElementById('migrate-from-year');
+            const toInput = document.getElementById('migrate-to-year');
+            if (!fromSelect || !toInput) return;
+
+            const years = [...new Set(allStudents.map(s => normalizeSchoolYear(s.school_year) || s.school_year).filter(Boolean))].sort();
+            fromSelect.innerHTML = '';
+            if (years.length === 0) {
+                fromSelect.innerHTML = '<option value="">Geen schooljaren gevonden</option>';
+                toInput.value = '2026-2027';
+            } else {
+                years.forEach(yr => {
+                    const opt = document.createElement('option');
+                    opt.value = yr;
+                    opt.textContent = yr;
+                    fromSelect.appendChild(opt);
+                });
+                toInput.value = suggestNextSchoolYear(fromSelect.value);
+            }
+
+            updateMigrationPreview();
+            document.getElementById('migration-modal').classList.remove('hidden');
+        }
+
+        function closeSchoolYearMigrationModal() {
+            document.getElementById('migration-modal').classList.add('hidden');
+        }
+
+        function updateMigrationPreview() {
+            const fromYear = document.getElementById('migrate-from-year')?.value || '';
+            const toInput = document.getElementById('migrate-to-year');
+            const infoEl = document.getElementById('migrate-count-info');
+            if (toInput && fromYear) {
+                toInput.value = suggestNextSchoolYear(fromYear);
+            }
+            const matching = allStudents.filter(s => (normalizeSchoolYear(s.school_year) || s.school_year || '') === fromYear);
+            if (infoEl) {
+                if (!fromYear) {
+                    infoEl.textContent = 'Geen schooljaar geselecteerd.';
+                } else {
+                    infoEl.innerHTML = `Er worden <strong>${matching.length}</strong> stagiairs uit schooljaar <strong>${fromYear}</strong> overgezet.`;
+                }
+            }
+        }
+
+        async function executeSchoolYearMigration() {
+            const fromYear = document.getElementById('migrate-from-year')?.value || '';
+            const toYear = normalizeSchoolYear(document.getElementById('migrate-to-year')?.value || '') || (document.getElementById('migrate-to-year')?.value || '').trim();
+            const archiveStages = document.getElementById('migrate-archive-stages')?.checked ?? true;
+
+            if (!fromYear || !toYear) {
+                alert('Vul zowel het huidige als het nieuwe schooljaar in.');
+                return;
+            }
+            if (fromYear === toYear) {
+                alert('Het nieuwe schooljaar moet verschillen van het huidige schooljaar.');
                 return;
             }
 
-            if (!confirm(`Weet je zeker dat je ${oldStudents.length} stagiairs wilt overzetten van 2025-2026 naar 2026-2027?`)) {
+            const targets = allStudents.filter(s => (normalizeSchoolYear(s.school_year) || s.school_year || '') === fromYear);
+            if (targets.length === 0) {
+                alert(`Geen stagiairs gevonden in schooljaar ${fromYear}.`);
                 return;
             }
 
+            const actionDesc = archiveStages
+                ? `hun huidige stagebedrijven worden gearchiveerd naar Stagehistorie en zij beginnen leeg in ${toYear}`
+                : `hun huidige stagebedrijven blijven gekoppeld`;
+
+            if (!confirm(`Weet je zeker dat je ${targets.length} stagiairs wilt overzetten van ${fromYear} naar ${toYear}?\n\n(${actionDesc})`)) {
+                return;
+            }
+
+            const btn = document.getElementById('migrate-submit-btn');
+            const origText = btn ? btn.textContent : 'Migratie Uitvoeren';
+            if (btn) { btn.disabled = true; btn.textContent = 'Bezig met overzetten...'; }
+
+            const functionUrl = `${SUPABASE_URL}/functions/v1/create-auth-account`;
             let success = 0;
-            for (const s of oldStudents) {
-                const { error } = await supabaseClient.from('Students').update({ school_year: '2026-2027' }).eq('id', s.id);
-                if (!error) success++;
+
+            for (const s of targets) {
+                const payload = {
+                    id: s.id,
+                    name: s.name,
+                    email: s.email || null,
+                    school_year: toYear
+                };
+
+                if (archiveStages) {
+                    const currentAssignments = getStudentCompanyAssignments(s, companies).map(a => ({
+                        company_id: a.company_id,
+                        company_name: a.company_name || companies.find(c => String(c.id) === String(a.company_id))?.company_name || 'Onbekend bedrijf',
+                        days: a.days || [],
+                        start_date: a.start_date || null,
+                        end_date: a.end_date || null
+                    }));
+
+                    const existingHistory = Array.isArray(s.stage_history) ? [...s.stage_history] : [];
+                    if (currentAssignments.length > 0) {
+                        existingHistory.push({
+                            school_year: fromYear,
+                            class: s.class || '-',
+                            archived_at: new Date().toISOString(),
+                            assignments: currentAssignments
+                        });
+                    }
+
+                    payload.stage_history = existingHistory;
+                    payload.company_id = null;
+                    payload.company_assignments = [];
+                    payload.scheduled_days = [];
+                    payload.stage_start_date = null;
+                    payload.stage_end_date = null;
+                }
+
+                try {
+                    const res = await fetch(functionUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${SUPABASE_KEY}`
+                        },
+                        body: JSON.stringify({
+                            action: 'upsert-student',
+                            metadata: { student: payload }
+                        })
+                    });
+                    const result = await res.json();
+                    if (res.ok && result.success) success++;
+                } catch (err) {
+                    console.error('Migratiefout voor', s.name, err);
+                }
             }
 
-            alert(`✅ ${success} van de ${oldStudents.length} stagiairs zijn succesvol overgezet naar schooljaar 2026-2027!`);
+            if (btn) { btn.disabled = false; btn.textContent = origText; }
+            closeSchoolYearMigrationModal();
+            alert(`✅ ${success} van de ${targets.length} stagiairs zijn overgezet naar schooljaar ${toYear}!`);
             loadData();
+        }
+
+        function formatPeriodText(startDate, endDate) {
+            const fmt = (d) => {
+                if (!d) return '';
+                const parts = String(d).split('-');
+                return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : d;
+            };
+            if (startDate && endDate) return `${fmt(startDate)} t/m ${fmt(endDate)}`;
+            if (startDate) return `vanaf ${fmt(startDate)}`;
+            if (endDate) return `t/m ${fmt(endDate)}`;
+            return 'Geen datums ingesteld';
+        }
+
+        let currentHistoryStudent = null;
+
+        async function openStageHistoryModal(studentId) {
+            const student = allStudents.find(s => String(s.id) === String(studentId));
+            if (!student) return;
+            currentHistoryStudent = student;
+
+            const subtitle = document.getElementById('history-student-subtitle');
+            const body = document.getElementById('history-modal-body');
+            if (subtitle) {
+                const yr = normalizeSchoolYear(student.school_year) || student.school_year || '-';
+                subtitle.textContent = `${student.name} • Huidig schooljaar: ${yr} • Klas: ${student.class || '-'}`;
+            }
+            if (body) {
+                body.innerHTML = '<p class="text-sm text-gray-500 py-4 text-center">Stagehistorie laden...</p>';
+            }
+            document.getElementById('stage-history-modal').classList.remove('hidden');
+
+            // Haal aanwezigheidsrecords op om gewerkte dagen/uren per bedrijf te tonen
+            const { data: attRows } = await supabaseClient
+                .from('Attendance')
+                .select('date, status, hours, company_id')
+                .eq('student_id', student.id);
+            const attendance = attRows || [];
+
+            const countStatsForCompany = (cid, startDate, endDate) => {
+                const matching = attendance.filter(r => {
+                    const matchCompany = !r.company_id || !cid || String(r.company_id) === String(cid);
+                    const afterStart = !startDate || !r.date || r.date >= startDate;
+                    const beforeEnd = !endDate || !r.date || r.date <= endDate;
+                    return matchCompany && afterStart && beforeEnd;
+                });
+                const present = matching.filter(r => r.status === 'present' || r.status === 'late').length;
+                const hours = matching.reduce((sum, r) => sum + (parseFloat(r.hours) || 0), 0);
+                return { present, hours, total: matching.length };
+            };
+
+            const activeAssignments = getStudentCompanyAssignments(student, companies);
+            const activeYear = normalizeSchoolYear(student.school_year) || student.school_year || 'Huidig schooljaar';
+            const historyList = Array.isArray(student.stage_history) ? [...student.stage_history].reverse() : [];
+
+            let html = '';
+
+            // Huidige actieve stages
+            html += `<div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-bold text-blue-900 text-sm">Actieve stage(s) — ${activeYear}</h3>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Huidig jaar</span>
+                </div>`;
+            if (activeAssignments.length === 0) {
+                html += `<p class="text-xs text-blue-800/80 italic">Nog geen stagebedrijf gekoppeld in dit schooljaar.</p>`;
+            } else {
+                html += `<div class="space-y-2">` + activeAssignments.map(a => {
+                    const stats = countStatsForCompany(a.company_id, a.start_date, a.end_date);
+                    const days = (a.days || []).join(', ') || 'Geen dagen';
+                    return `<div class="bg-white rounded-lg p-3 border border-blue-100 text-xs">
+                        <div class="font-semibold text-gray-900 text-sm">${a.company_name}</div>
+                        <div class="text-gray-600 mt-1">📅 ${formatPeriodText(a.start_date, a.end_date)} • 🗓️ ${days}</div>
+                        <div class="text-gray-500 mt-1">📊 Geregistreerd: <strong>${stats.present}</strong> stagedagen (${stats.hours} uur)</div>
+                    </div>`;
+                }).join('') + `</div>`;
+            }
+            html += `</div>`;
+
+            // Gearchiveerde eerdere schooljaren
+            if (historyList.length === 0) {
+                html += `<div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-center text-xs text-gray-500">
+                    Nog geen afgeronde stages uit eerdere schooljaren gearchiveerd.
+                </div>`;
+            } else {
+                historyList.forEach(entry => {
+                    const items = Array.isArray(entry.assignments) ? entry.assignments : [];
+                    html += `<div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-amber-950 text-sm">Schooljaar ${entry.school_year || '-'} (Klas ${entry.class || '-'})</h3>
+                            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Afgerond</span>
+                        </div>
+                        <div class="space-y-2">
+                            ${items.map(a => {
+                                const cName = a.company_name || companies.find(c => String(c.id) === String(a.company_id))?.company_name || 'Onbekend bedrijf';
+                                const stats = countStatsForCompany(a.company_id, a.start_date, a.end_date);
+                                const days = (a.days || []).join(', ') || 'Geen dagen';
+                                return `<div class="bg-white rounded-lg p-3 border border-amber-100 text-xs">
+                                    <div class="font-semibold text-gray-900 text-sm">${cName}</div>
+                                    <div class="text-gray-600 mt-1">📅 ${formatPeriodText(a.start_date, a.end_date)} • 🗓️ ${days}</div>
+                                    <div class="text-gray-500 mt-1">📊 Geregistreerd: <strong>${stats.present}</strong> stagedagen (${stats.hours} uur)</div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                });
+            }
+
+            if (body) body.innerHTML = html;
+        }
+
+        function closeStageHistoryModal() {
+            document.getElementById('stage-history-modal').classList.add('hidden');
+        }
+
+        function printStageHistoryModal() {
+            const bodyHTML = document.getElementById('history-modal-body')?.innerHTML || '';
+            const subtitle = document.getElementById('history-student-subtitle')?.textContent || '';
+            const printWin = window.open('', '_blank', 'width=850,height=650');
+            if (!printWin) {
+                alert('Sta pop-ups toe om de stagehistorie te printen.');
+                return;
+            }
+            printWin.document.open();
+            printWin.document.write(`<!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8">
+                <title>Stagehistorie - ${currentHistoryStudent?.name || ''}</title>
+                <style>
+                    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 28px 36px; color: #1f2937; font-size: 12px; }
+                    h1 { margin: 0; font-size: 18px; border-bottom: 2px solid #4f46e5; padding-bottom: 8px; }
+                    .sub { color: #6b7280; margin: 6px 0 18px; font-size: 12px; }
+                    .bg-blue-50\\/70, .bg-amber-50\\/60, .bg-gray-50 { border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+                    .bg-white { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px 10px; margin-top: 6px; }
+                    h3 { margin: 0 0 6px; font-size: 13px; }
+                </style></head><body>
+                <h1>Overzicht Gelopen Stages</h1>
+                <div class="sub">${subtitle}</div>
+                ${bodyHTML}
+                </body></html>`);
+            printWin.document.close();
+            printWin.focus();
+            setTimeout(() => printWin.print(), 250);
         }
 
         // Add event listeners for filters

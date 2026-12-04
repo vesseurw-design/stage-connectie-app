@@ -118,7 +118,7 @@ Met de module Stageovereenkomsten kunnen de school, het stagebedrijf, de stagiai
 6. PRINTFORMULIEREN EN RAPPORTAGES AFDRUKKEN
 
 Voor voortgangsgesprekken, ouderavonden of het schooldossier kun je direct nette overzichten printen of als PDF opslaan:
-1. Klik in de filterbalk op Totaaloverzicht (alle stagiairs onder elkaar in een tabel) of op Formulier per stagiair (een los aanwezigheidsformulier per leerling, ook direct te openen vanuit het detailvenster van een stagiair).
+1. Klik in de filterbalk op Totaaloverzicht (alle stagiairs onder elkaar in een tabel) of op Formulier per stagiair (een los aanwezigheidsformulier per leerling inclusief de Verklaring Stage-uren & Aanwezigheid voor het examendossier; ook direct te openen vanuit het detailvenster van een stagiair).
 2. Stel bovenin de gewenste periode in (Van en Tot) en kies eventueel een specifieke stagiair.
 3. Handige knop Stageperiode: klik op de groene knop Stageperiode om automatisch de exacte start- en einddatum van de stage van de geselecteerde stagiair in te vullen.
 4. Klik op Toepassen en vervolgens op Afdrukken om het rapport te printen of als PDF te bewaren.

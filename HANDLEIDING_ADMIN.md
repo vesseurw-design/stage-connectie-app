@@ -10,7 +10,7 @@ INHOUDSOPGAVE
 1. Inloggen, hoofddashboard en printrapportages
 2. Stagiairs beheer (multi-bedrijf, opeenvolgende stages, uitnodigingsmail en aanwezigheidseditor)
 3. Digitale stageovereenkomsten (PDF) en AVG-veiligheidsslot
-4. Stagebedrijven beheer (uitnodigingen, extra collega-e-mail, portal preview en CSV-export)
+4. Stagebedrijven beheer (zoeken, uitnodigingen, extra collega-e-mail, portal preview en CSV-export)
 5. Stagebegeleiders beheer en WhatsApp-koppeling
 6. CSV Bulk Import en uitgestelde uitnodigingen
 7. Vakanties instellen en automatische herinneringen (17:00 uur en vrijdagmail)
@@ -36,7 +36,7 @@ Het hoofddashboard geeft real-time inzicht in alle stage-activiteiten van de sch
 Boven de tabel op het hoofddashboard vind je drie directe knoppen:
 - Stageovereenkomsten: opent het centrale overzicht om voor alle stagiairs de LVS-stageovereenkomsten (PDF) te uploaden, ondertekenen, printen en AVG-veilig te archiveren.
 - Totaaloverzicht: genereert een printbaar totaaloverzicht van alle stagiairs over een zelfgekozen datumreeks.
-- Formulier per stagiair: genereert een printbaar individueel aanwezigheidsformulier per stagiair. Met de knop Stageperiode vul je automatisch de start- en einddatum van de stage van de gekozen leerling in.
+- Formulier per stagiair (Examendossier): genereert een printbaar individueel aanwezigheidsformulier per stagiair, inclusief de voorpagina Verklaring Stage-uren & Aanwezigheid (ten behoeve van het examendossier). Met de knop Stageperiode vul je automatisch de start- en einddatum van de stage van de gekozen leerling in.
 
 
 2. STAGIAIRS BEHEER (MULTI-BEDRIJF, OPEENVOLGENDE STAGES, UITNODIGINGSMAIL EN AANWEZIGHEIDSEDITOR)
@@ -45,19 +45,20 @@ Klik in het hoofdmenu op Stagiairs Beheer om alle stagiairs te beheren.
 
 2.1 Een nieuwe stagiair toevoegen of bewerken
 1. Klik rechtsboven op Nieuwe Stagiair (of op Bewerk bij een bestaande stagiair).
-2. Voer de basisgegevens in: naam, e-mailadres, stagiairnummer, klas en schooljaar (bijvoorbeeld 2026-2027).
+2. Voer de basisgegevens in: naam, e-mailadres, klas, schooljaar (bijvoorbeeld 2026-2027) en eventueel het stagiairnummer (optioneel).
 3. Wachtwoord instellen: vul een wachtwoord in van minimaal 6 tekens. De schooladministratie verstrekt dit wachtwoord aan de stagiair.
 4. Stagebedrijf 1, Stagebedrijf 2 en extra vervolgstages (3e, 4e stage, enz.) koppelen:
-   - Stagebedrijf 1 (1e stage): selecteer het bedrijf, vink de stagedagen aan (Ma, Di, Wo, Do, Vr) en vul de Startdatum Bedrijf 1 en Einddatum Bedrijf 1 in.
+   - Stagebedrijf 1 (1e stage): zoek of selecteer het bedrijf (via het zoekveld boven het rolmenu), vink de stagedagen aan (Ma, Di, Wo, Do, Vr) en vul de Startdatum Bedrijf 1 en Einddatum Bedrijf 1 in.
    - 2e Stagebedrijf / Vervolgstage: je kunt hier een tweede bedrijf koppelen met eigen stagedagen en een eigen Startdatum Bedrijf 2 en Einddatum Bedrijf 2.
-   - 3e, 4e of meer vervolgstages toevoegen: klik op de knop "+ Extra vervolgstage / stagebedrijf toevoegen (3e, 4e stage...)" om een extra stageblok toe te voegen met een eigen bedrijf, stagedagen en start-/einddatum.
+   - 3e, 4e of meer vervolgstages toevoegen: klik op de knop "+ Extra vervolgstage / stagebedrijf toevoegen (3e, 4e stage...)" om een extra stageblok toe te voegen met een eigen zoekveld, bedrijf, stagedagen en start-/einddatum.
    - Belangrijk: laat eerdere stages (zoals Stage 1 en Stage 2) gewoon op hun plek staan met hun oorspronkelijke start- en einddatum. Zo blijft de volledige aanwezigheidshistorie en bedrijfsnaam van eerdere stageperiodes altijd bewaard op uitdraaien en in overzichten.
    - Toepassing A (Meerdere bedrijven tegelijk in de week): bijvoorbeeld maandag en dinsdag bij Bedrijf 1, en woensdag bij Bedrijf 2.
    - Toepassing B (Opeenvolgende vervolgstages vooraf of gedurende het jaar inplannen): bijvoorbeeld Bedrijf 1 t/m 20 november, Bedrijf 2 van 21 november t/m 31 januari en Bedrijf 3 vanaf 1 februari. Het bedrijvenportaal, stagiairportaal, begeleidersportaal en de vrijdag-herinneringsmail houden automatisch per datum rekening met de actieve stageperiode van elk bedrijf, terwijl alle historische uren bewaard blijven.
 5. Automatische uitnodigingsmail naar nieuw gekoppeld stagebedrijf:
    - Onder de bedrijfskoppeling staat het paarse vak Direct uitnodigingsmail sturen naar gekoppeld stagebedrijf.
    - Zodra je een nieuw stagebedrijf aan de stagiair koppelt, staat dit vinkje standaard AAN. Bij het opslaan ontvangt dat bedrijf direct de uitnodigingsmail met de 1-klik inloglink (zonder wachtwoord).
-   - Was het bedrijf al eerder aan deze stagiair gekoppeld, dan staat het vinkje standaard UIT zodat het bedrijf niet onnodig dubbel gemaild wordt (je kunt het altijd handmatig aanvinken als je de mail opnieuw wilt sturen).
+   - Heb je meerdere stagebedrijven aan de stagiair gekoppeld, dan kun je onder het vinkje per gekoppeld bedrijf apart aanvinken wie de uitnodigingsmail krijgt (met de aanduiding Nieuw gekoppeld of Al gekoppeld).
+   - Was een bedrijf al eerder aan deze stagiair gekoppeld, dan staat dat vinkje standaard UIT zodat het bedrijf niet onnodig dubbel gemaild wordt (je kunt het altijd handmatig aanvinken als je de mail opnieuw wilt sturen).
    - Mocht het verzenden van de uitnodigingsmail niet lukken (bijvoorbeeld omdat het bedrijf nog geen e-mailadres heeft of het adres ongeldig is), dan toont het systeem direct een duidelijke waarschuwing met de reden.
 6. Stagebegeleider: selecteer de verantwoordelijke docent of stagecoach uit de lijst.
 7. Uitschrijfdatum (AVG): vul de verwachte uitschrijfdatum van de stagiair in. Conform privacywetgeving worden alle persoonsgegevens en aanwezigheidsrecords exact 1 jaar na deze datum definitief uit de database gewist.
@@ -69,9 +70,11 @@ Klik in de tabel naast een stagiair op de knop Aanwezigheid:
 - Handmatig een verleden datum toevoegen: selecteer een datum en status via het invoerveld bovenaan het venster en klik op Toevoegen.
 - Status direct aanpassen: in de lijst met geregistreerde datums kun je via het dropdown-menu de status direct wijzigen naar Aanwezig, Afwezig, Ziek, Te laat of Te bevestigen (of een registratie verwijderen).
 
-2.3 Schooljaren en batchmigratie
+2.3 Schooljaren, schooljaarmigratie en Stagehistorie
 - Zoekbalk en filters: filter en zoek snel op naam, e-mailadres, klas of schooljaar.
-- Batchmigratie: met de knop voor schooljaarmigratie kun je groepen stagiairs bij een nieuw schooljaar in een handeling overzetten.
+- In bulk overzetten (leeg beginnen in nieuw schooljaar): klik bovenaan in Stagiairs Beheer op 📅 Schooljaar Migratie. Kies het oude en nieuwe schooljaar en laat het vinkje Huidige stagebedrijven archiveren naar Stagehistorie aan staan. De oude stagebedrijven worden gearchiveerd, de leerling start leeg in het nieuwe schooljaar en alle aanwezigheid en dagverslagen blijven bewaard.
+- Overzicht gelopen stages (📜 Historie): klik achter een leerling op Historie om per schooljaar alle actieve en gearchiveerde stages (inclusief dagen/uren) te bekijken en eventueel te printen.
+- Per stagiair of nieuwe lichting: pas via Bewerk handmatig het veld Schooljaar of de nieuwe Klas aan, of importeer nieuwe leerlingen via CSV Import.
 
 
 3. DIGITALE STAGEOVEREENKOMSTEN (PDF) EN AVG-VEILIGHEIDSSLOT
@@ -115,7 +118,8 @@ In de bedrijvenlijst zie je per bedrijf of er al een inlogaccount actief is en s
 - Klik op Mail om het bedrijf direct een nieuwe uitnodigingsmail met een directe 1-klik inloglink (zonder wachtwoord) te sturen.
 - Als het verzenden mislukt, krijg je direct een foutmelding te zien met de oorzaak.
 
-4.3 Portaal Preview en CSV-export
+4.3 Zoeken, Portaal Preview en CSV-export
+- Zoekbalk: zoek direct in de bedrijvenlijst op bedrijfsnaam, begeleider, e-mailadres of branche.
 - Preview: klik op Preview om het bedrijvenportaal direct te openen zoals het bedrijf het ziet, zonder wachtwoord.
 - Exporteer CSV: download met een klik een volledig overzicht van alle geregistreerde stagebedrijven.
 
