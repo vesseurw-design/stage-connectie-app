@@ -12,6 +12,7 @@ const DB_CONFIGS = {
         schoolName: 'Groene Hart Pro College',
         logo: 'logo-ghpc-v2.png',
         canManageDemos: true,
+        hasAvailabilityModule: true,
         demoCredentials: {
             student: 'fake@leerling.nl',
             supervisor: 'stage@begeleider.nl',
@@ -60,7 +61,7 @@ const DB_CONFIGS = {
             "🏫 Mijn ouders hebben naar school gebeld voor ziekmelding."
         ]
     },
-    // De Poort praktijkonderwijs (Nieuwe school per 1 januari)
+    // De Poort praktijkonderwijs
     'depoort.stageconnectie.nl': {
         url: 'https://vvfvakpnotvehjcndrxh.supabase.co',
         key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ2ZnZha3Bub3R2ZWhqY25kcnhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNDMzMTgsImV4cCI6MjEwNzcxOTMxOH0.TpgkP6EvWxrCf0NN0g0qySvikd3NdWOH7lVef5E_Oeg',
@@ -68,7 +69,7 @@ const DB_CONFIGS = {
         schoolName: 'De Poort praktijkonderwijs',
         logo: 'logo-depoort.png',
         canManageDemos: false,
-        isNotLiveYet: true,
+        isNotLiveYet: false,
         absenceSteps: [
             "📞 Ik heb mijn stagebedrijf gebeld om mijn afwezigheid te melden.",
             "💬 Ik heb mijn stagebegeleider een bericht gestuurd via WhatsApp/Teams.",
@@ -96,6 +97,7 @@ const DB_CONFIGS = {
         schoolName: 'Lokale Proefomgeving (Staging)',
         logo: 'logo-ghpc-v2.png',
         canManageDemos: true,
+        hasAvailabilityModule: true,
         isLocalStaging: true,
         demoCredentials: {
             student: 'fake@leerling.nl',
@@ -160,6 +162,7 @@ const DB_CONFIGS = {
     window.DEMO_CREDENTIALS = config.demoCredentials || null;
     window.ABSENCE_STEPS = config.absenceSteps || [];
     window.CAN_MANAGE_DEMOS = !!config.canManageDemos;
+    window.HAS_AVAILABILITY_MODULE = !!config.hasAvailabilityModule;
     window.IS_LOCAL_STAGING = !!config.isLocalStaging;
     window.IS_NOT_LIVE_YET = !!config.isNotLiveYet;
 

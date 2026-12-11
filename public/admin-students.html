@@ -66,12 +66,14 @@
                     class="bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-4 py-2 rounded-lg transition font-medium text-sm flex items-center gap-2">
                     📥 CSV Import
                 </a>
-                <button onclick="openModal()"
+                <button onclick="openModal()" id="btn-add-student"
                     class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow text-sm whitespace-nowrap">
                     + Nieuwe Stagiair
                 </button>
             </div>
         </div>
+
+        <div id="student-limit-banner" class="hidden mb-6 p-4 rounded-xl border"></div>
 
         <div class="bg-white rounded-lg shadow overflow-hidden">
             <table class="w-full">
@@ -408,6 +410,46 @@
             allStudents = students || [];
             updateFilters();
             renderTable();
+            checkStudentLimit();
+        }
+
+        function checkStudentLimit() {
+            const banner = document.getElementById('student-limit-banner');
+            const maxAllowed = window.MAX_STUDENTS || null;
+            if (!banner || !maxAllowed) return;
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            const activeCount = allStudents.filter(s => !s.unenrollment_date || s.unenrollment_date > todayStr).length;
+
+            if (activeCount >= maxAllowed) {
+                banner.className = 'mb-6 p-4 rounded-xl border border-red-200 bg-red-50 text-red-800 flex items-center justify-between gap-4';
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">⚠️</span>
+                        <div>
+                            <p class="font-bold">Leerlingenlimiet bereikt (${activeCount} / ${maxAllowed} actieve leerlingen)</p>
+                            <p class="text-xs text-red-600">Het maximum aantal actieve leerlingen voor dit schoolpakket is bereikt. Het toevoegen van nieuwe leerlingen is geblokkeerd conform de overeenkomst.</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-red-200 text-red-900 rounded-full text-xs font-bold whitespace-nowrap">Upgrade vereist</span>
+                `;
+                banner.classList.remove('hidden');
+            } else if (activeCount >= maxAllowed * 0.9) {
+                banner.className = 'mb-6 p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 flex items-center justify-between gap-4';
+                banner.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">ℹ️</span>
+                        <div>
+                            <p class="font-bold">Leerlingencapaciteit bijna vol (${activeCount} / ${maxAllowed} actieve leerlingen)</p>
+                            <p class="text-xs text-amber-600">U nadert de pakketlimiet van ${maxAllowed} leerlingen.</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-amber-200 text-amber-900 rounded-full text-xs font-bold whitespace-nowrap">${maxAllowed - activeCount} plekken over</span>
+                `;
+                banner.classList.remove('hidden');
+            } else {
+                banner.className = 'hidden';
+            }
         }
 
         function normalizeSchoolYear(val) {
@@ -1227,6 +1269,16 @@
         );
 
         function openModal(student = null) {
+            const maxAllowed = window.MAX_STUDENTS || null;
+            if (!student && maxAllowed) {
+                const todayStr = new Date().toISOString().split('T')[0];
+                const activeCount = allStudents.filter(s => !s.unenrollment_date || s.unenrollment_date > todayStr).length;
+                if (activeCount >= maxAllowed) {
+                    alert(`⚠️ Leerlingenlimiet bereikt!\n\nEr zijn momenteel ${activeCount} van de maximaal ${maxAllowed} actieve leerlingen geregistreerd voor dit schoolpakket.\n\nNeem contact op met StageConnectie om het pakket te upgraden naar een hogere leerlingenlimiet.`);
+                    return;
+                }
+            }
+
             document.getElementById('modal').classList.remove('hidden');
 
             // Reset company search inputs & restore full dropdown options
@@ -1416,6 +1468,21 @@
                 if (!name) {
                     alert('Naam is verplicht.');
                     return;
+                }
+
+                // Check leerlingenlimiet bij toevoegen nieuwe leerling
+                const maxAllowed = window.MAX_STUDENTS || null;
+                if (!id && maxAllowed) {
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    const activeCount = allStudents.filter(s => !s.unenrollment_date || s.unenrollment_date > todayStr).length;
+                    if (activeCount >= maxAllowed) {
+                        alert(`⚠️ Leerlingenlimiet bereikt!\n\nEr zijn momenteel ${activeCount} van de maximaal ${maxAllowed} actieve leerlingen geregistreerd voor dit schoolpakket.\n\nNeem contact op met StageConnectie om het pakket te upgraden naar een hogere leerlingenlimiet.`);
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = origBtnText;
+                        }
+                        return;
+                    }
                 }
 
                 let user_id = id || null;

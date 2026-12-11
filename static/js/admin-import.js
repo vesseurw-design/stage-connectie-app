@@ -237,12 +237,22 @@ async function executeImportProcess(fileInput, type, sendEmailCheckbox, progress
         // Pre-load stagebedrijven & stagebegeleiders bij leerlingimport
         let allCompanies = [];
         let allSupervisors = [];
+        let currentActiveStudentCount = 0;
+        const maxAllowedStudents = window.MAX_STUDENTS || null;
+
         if (type === 'student') {
             try {
                 const { data: compData } = await supabase.from('Bedrijven').select('id, company_name, email');
                 allCompanies = compData || [];
                 const { data: supData } = await supabase.from('stagebegeleiders').select('id, name, email');
                 allSupervisors = supData || [];
+
+                // Controleer huidige actieve leerlingen
+                const { data: existingStudents, error: countErr } = await supabase.from('Students').select('id, unenrollment_date');
+                if (!countErr && existingStudents) {
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    currentActiveStudentCount = existingStudents.filter(s => !s.unenrollment_date || s.unenrollment_date > todayStr).length;
+                }
             } catch (err) {
                 console.error('Error pre-loading companies/supervisors:', err);
             }
@@ -492,13 +502,18 @@ async function executeImportProcess(fileInput, type, sendEmailCheckbox, progress
                 if (type === 'student') {
                     const { data: existingStudent, error: checkError } = await supabase
                         .from('Students')
-                        .select('id')
+                        .select('id, unenrollment_date')
                         .eq('email', cleanEmail)
                         .maybeSingle();
                     if (checkError) throw checkError;
                     if (existingStudent) {
                         user_id = existingStudent.id;
                         exists = true;
+                    } else {
+                        // Check leerlingenlimiet voor nieuwe leerling
+                        if (maxAllowedStudents && currentActiveStudentCount >= maxAllowedStudents) {
+                            throw new Error(`Leerlingenlimiet bereikt (${currentActiveStudentCount}/${maxAllowedStudents} actieve leerlingen). Upgrade het schoolpakket om meer leerlingen toe te voegen.`);
+                        }
                     }
                 } else if (type === 'company') {
                     const { data: existingCompany, error: checkError } = await supabase
@@ -596,8 +611,12 @@ async function executeImportProcess(fileInput, type, sendEmailCheckbox, progress
                     if (!edgeRes.ok || !edgeData.success) {
                         throw new Error(edgeData.error || 'Opslaan van stagiair in database mislukt');
                     }
+                    if (!exists && type === 'student') {
+                        currentActiveStudentCount++;
+                    }
                 } else if (type === 'company') {
                     const companyName = getCol('bedrijfsnaam', 'company_name', 'bedrijf', 'naam', 'company', 'stagebedrijf', 'organisatie', 'bedrijfs_naam') || 'Onbekend';
+                    const branche = getCol('branche', 'branch', 'sector');
                     const contactPerson = getCol('contactpersoon', 'contact_person', 'contact', 'contact_naam', 'contactpersoon_naam');
                     const phone = getCol('telefoonnummer', 'telefoon', 'phone', 'phone_number', 'tel', 'mobiel');
                     const street = getCol('adres', 'address', 'straat', 'street') || '';
@@ -613,6 +632,7 @@ async function executeImportProcess(fileInput, type, sendEmailCheckbox, progress
                         phone: phone || null,
                         address: fullAddress || null
                     };
+                    if (branche) companyPayload.branche = branche;
                     if (user_id) companyPayload.id = user_id;
 
                     const edgeRes = await fetchWithTimeout(`${supabaseUrl}/functions/v1/create-auth-account`, {
